@@ -1,6 +1,14 @@
 # 《王者荣耀世界》· 装备毕业后，什么玩法能让人常玩常新？
 
-丁潘延　｜　[下载双页 PDF](https://raw.githubusercontent.com/1dpy/game-design-portfolio/main/hok-world/analysis.pdf)
+丁潘延　｜　[下载 PDF 原文件](https://github.com/1dpy/game-design-portfolio/raw/refs/heads/main/hok-world/analysis.pdf)　｜　[直接阅读文字版](#文章全文)
+
+## 原排版预览
+
+![文章第 1 页](preview-1.jpg)
+
+![文章第 2 页](preview-2.jpg)
+
+## 文章全文
 
 新地图探索完、新英雄玩熟、装备毕业后，我还在《王者荣耀世界》全勤。只是上线以后，我只玩农场了。
 
@@ -65,3 +73,4 @@
 ### AI 协作
 
 我提供个人观察、设计方向与玩法取舍，AI 辅助推演对局情境。以上是玩法提案，尚未开展玩家测试。
+

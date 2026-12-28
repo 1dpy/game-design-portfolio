@@ -1,6 +1,14 @@
 # 《王者荣耀》S45 · 三人被迫并中，双边如何接手节奏？
 
-丁潘延　｜　[下载双页 PDF](https://raw.githubusercontent.com/1dpy/game-design-portfolio/main/honor-of-kings/analysis.pdf)
+丁潘延　｜　[下载 PDF 原文件](https://github.com/1dpy/game-design-portfolio/raw/refs/heads/main/honor-of-kings/analysis.pdf)　｜　[直接阅读文字版](#文章全文)
+
+## 原排版预览
+
+![文章第 1 页](preview-1.jpg)
+
+![文章第 2 页](preview-2.jpg)
+
+## 文章全文
 
 打中路时，我希望这波兵能自己吃。打野时，我觉得路过中线却不吃，很可能是在给对面打野让节奏。换到发育路，看见中野辅三个人一起往另一侧走，我先想的却是，这波线还能不能接，塔下安不安全。
 
@@ -75,3 +83,4 @@
 ### AI 协作
 
 我提出五分路的利益冲突，检查限制分线可能带来的反向激励。AI 辅助整理条件、试算与讨论边界情况。文章中的数值是设计假设，尚未进行正式服验证。
+
