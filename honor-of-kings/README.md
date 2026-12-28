@@ -1,6 +1,6 @@
 # 《王者荣耀》S45 · 三人被迫并中，双边如何接手节奏？
 
-丁潘延　｜　**[在线预览（推荐）](https://1dpy.github.io/game-design-portfolio/honor-of-kings/)**　｜　[直接打开 PDF](https://1dpy.github.io/game-design-portfolio/honor-of-kings/analysis.pdf)　｜　[直接阅读文字版](#文章全文)
+丁潘延　｜　**[在线预览（含战绩截图，推荐）](https://1dpy.github.io/game-design-portfolio/honor-of-kings/)**　｜　[直接打开 PDF](https://1dpy.github.io/game-design-portfolio/honor-of-kings/analysis.pdf?v=3)　｜　[战绩截图](https://1dpy.github.io/game-design-portfolio/honor-of-kings/#proof)　｜　[直接阅读文字版](#文章全文)
 
 > GitHub 内置 PDF 查看器若无法加载，请使用上方在线预览或 PDF 直链。也可直接阅读下方全文。
 
