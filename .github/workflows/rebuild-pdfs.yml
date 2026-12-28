@@ -1,0 +1,62 @@
+name: Rebuild PDFs for GitHub preview
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/rebuild-pdfs.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Install PDF tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ghostscript poppler-utils
+          python -m pip install --user img2pdf
+
+      - name: Rasterize and rebuild every PDF
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/pdf-rebuild
+          count=0
+          while IFS= read -r -d '' pdf; do
+            count=$((count + 1))
+            name=$(basename "$pdf" .pdf)
+            work="/tmp/pdf-rebuild/$count"
+            mkdir -p "$work"
+            echo "Rasterizing $pdf"
+            gs -q -dSAFER -dBATCH -dNOPAUSE -sDEVICE=png16m \
+              -r200 -dTextAlphaBits=4 -dGraphicsAlphaBits=4 \
+              -dUseCropBox -sOutputFile="$work/page-%03d.png" "$pdf"
+            test -n "$(find "$work" -maxdepth 1 -name 'page-*.png' -print -quit)"
+            python -m img2pdf "$work"/page-*.png -o "$work/rebuilt.pdf"
+            pdfinfo "$work/rebuilt.pdf" >/dev/null
+            gs -q -dSAFER -dBATCH -dNOPAUSE -sDEVICE=nullpage "$work/rebuilt.pdf"
+            cp "$work/rebuilt.pdf" "$pdf"
+            echo "Rebuilt $pdf"
+          done < <(find . -type f -iname '*.pdf' -not -path './.git/*' -not -path './.github/*' -print0)
+          echo "Rebuilt $count PDF file(s)."
+          test "$count" -gt 0
+
+      - name: Commit rebuilt PDFs and remove temporary workflow
+        run: |
+          rm -f .github/workflows/rebuild-pdfs.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Rebuild PDFs for GitHub preview compatibility"
+            git push
+          else
+            echo "No changes to commit."
+          fi
