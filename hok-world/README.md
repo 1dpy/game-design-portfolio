@@ -1,12 +1,8 @@
 # 《王者荣耀世界》· 装备毕业后，什么玩法能让人常玩常新？
 
-丁潘延　｜　[下载 PDF 原文件](https://github.com/1dpy/game-design-portfolio/raw/refs/heads/main/hok-world/analysis.pdf)　｜　[直接阅读文字版](#文章全文)
+丁潘延　｜　**[在线预览（推荐）](https://1dpy.github.io/game-design-portfolio/hok-world/)**　｜　[直接打开 PDF](https://1dpy.github.io/game-design-portfolio/hok-world/analysis.pdf)　｜　[直接阅读文字版](#文章全文)
 
-## 原排版预览
-
-![文章第 1 页](preview-1.jpg)
-
-![文章第 2 页](preview-2.jpg)
+> GitHub 内置 PDF 查看器若无法加载，请使用上方在线预览或 PDF 直链。也可直接阅读下方全文。
 
 ## 文章全文
 
