@@ -1,4 +1,4 @@
-name: Rebuild PDFs without linearization
+name: Rebuild PDFs as standard ReportLab files
 
 on:
   push:
@@ -17,49 +17,69 @@ jobs:
         with:
           persist-credentials: true
 
-      - name: Install validators
+      - name: Install PDF tools
         run: |
           sudo apt-get update
           sudo apt-get install -y ghostscript poppler-utils qpdf
+          python -m pip install --user reportlab pillow
 
-      - name: Rebuild PDFs as ordinary non-linearized PDF 1.4
+      - name: Rasterize and rebuild with ReportLab
         shell: bash
         run: |
           set -euo pipefail
           count=0
           while IFS= read -r -d '' pdf; do
             count=$((count + 1))
-            work="/tmp/pdf-final-$count"
+            work="/tmp/pdf-reportlab-$count"
             mkdir -p "$work"
-            echo "Rendering pages from $pdf"
+            echo "Rasterizing: $pdf"
             gs -q -dSAFER -dBATCH -dNOPAUSE -sDEVICE=png16m \
               -r200 -dTextAlphaBits=4 -dGraphicsAlphaBits=4 \
               -dUseCropBox -sOutputFile="$work/page-%03d.png" "$pdf"
-            test -n "$(find "$work" -maxdepth 1 -name 'page-*.png' -print -quit)"
-            echo "Writing non-linearized PDF"
-            gs -q -dSAFER -dBATCH -dNOPAUSE -sDEVICE=pdfwrite \
-              -dCompatibilityLevel=1.4 -dFastWebView=false \
-              -dPDFSETTINGS=/prepress -dEmbedAllFonts=true \
-              -dSubsetFonts=true -sOutputFile="$work/final.pdf" \
-              "$work"/page-*.png
-            qpdf --check "$work/final.pdf"
-            pdfinfo "$work/final.pdf" >/dev/null
-            gs -q -dSAFER -dBATCH -dNOPAUSE -sDEVICE=nullpage "$work/final.pdf"
-            if grep -a -q '/Linearized' "$work/final.pdf"; then
-              echo "Unexpected linearization in $pdf"
+            python - "$work" "$pdf" <<'PY'
+          import glob, os, sys
+          from PIL import Image
+          from reportlab.pdfgen import canvas
+          from reportlab.lib.utils import ImageReader
+
+          work, output = sys.argv[1], sys.argv[2]
+          pages = sorted(glob.glob(os.path.join(work, "page-*.png")))
+          if not pages:
+              raise SystemExit("No rendered pages found")
+          temp = os.path.join(work, "rebuilt.pdf")
+          c = None
+          dpi = 200.0
+          for path in pages:
+              with Image.open(path) as im:
+                  width, height = im.size
+                  page_size = (width * 72.0 / dpi, height * 72.0 / dpi)
+                  if c is None:
+                      c = canvas.Canvas(temp, pagesize=page_size, pageCompression=1, invariant=1)
+                  else:
+                      c.setPageSize(page_size)
+                  c.drawImage(ImageReader(im.copy()), 0, 0, width=page_size[0], height=page_size[1], preserveAspectRatio=False, mask='auto')
+                  c.showPage()
+          c.save()
+          os.replace(temp, output)
+          print(f"Created {len(pages)} pages: {output}")
+          PY
+            qpdf --check "$pdf"
+            pdfinfo "$pdf" >/dev/null
+            gs -q -dSAFER -dBATCH -dNOPAUSE -sDEVICE=nullpage "$pdf"
+            if grep -a -q '/Linearized' "$pdf"; then
+              echo "Linearized PDF unexpectedly remains: $pdf"
               exit 1
             fi
-            cp "$work/final.pdf" "$pdf"
             echo "Validated: $pdf"
           done < <(find . -type f -iname '*.pdf' -not -path './.git/*' -not -path './.github/*' -print0)
-          echo "Rebuilt and validated $count PDF(s)."
           test "$count" -gt 0
+          echo "All $count PDF(s) rebuilt and validated."
 
-      - name: Commit and remove temporary workflow
+      - name: Commit repaired files and remove temporary workflow
         run: |
           rm -f .github/workflows/final-pdf-fix.yml
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Rebuild PDFs without linearization for preview compatibility"
+          git commit -m "Rebuild PDFs as standard non-linearized files"
           git push
